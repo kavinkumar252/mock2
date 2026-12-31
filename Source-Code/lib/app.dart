@@ -4,6 +4,7 @@ import 'models/spelling_word.dart';
 import 'screens/home_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/progress_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/words_screen.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
@@ -19,6 +20,7 @@ class _SpelloraAppState extends State<SpelloraApp> {
   final StorageService _storage = StorageService();
 
   ThemeMode _themeMode = ThemeMode.system;
+  bool _showSplash = true;
   int _selectedIndex = 0;
   Difficulty? _selectedDifficulty;
 
@@ -104,34 +106,43 @@ class _SpelloraAppState extends State<SpelloraApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.spellcheck_outlined),
-              selectedIcon: Icon(Icons.spellcheck),
-              label: 'Practice',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book),
-              label: 'Words',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.insights_outlined),
-              selectedIcon: Icon(Icons.insights),
-              label: 'Progress',
-            ),
-          ],
-        ),
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 450),
+        child: _showSplash
+            ? SplashScreen(
+                key: const ValueKey('splash'),
+                onFinished: () => setState(() => _showSplash = false),
+              )
+            : Scaffold(
+                key: const ValueKey('main'),
+                body: IndexedStack(index: _selectedIndex, children: destinations),
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: 'Home',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.spellcheck_outlined),
+                      selectedIcon: Icon(Icons.spellcheck),
+                      label: 'Practice',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.menu_book_outlined),
+                      selectedIcon: Icon(Icons.menu_book),
+                      label: 'Words',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.insights_outlined),
+                      selectedIcon: Icon(Icons.insights),
+                      label: 'Progress',
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }

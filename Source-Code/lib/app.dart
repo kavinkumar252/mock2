@@ -5,6 +5,7 @@ import 'screens/home_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/progress_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'screens/words_screen.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
@@ -21,6 +22,7 @@ class _SpelloraAppState extends State<SpelloraApp> {
 
   ThemeMode _themeMode = ThemeMode.system;
   bool _showSplash = true;
+  bool _showWelcome = true;
   int _selectedIndex = 0;
   Difficulty? _selectedDifficulty;
 
@@ -113,7 +115,13 @@ class _SpelloraAppState extends State<SpelloraApp> {
                 key: const ValueKey('splash'),
                 onFinished: () => setState(() => _showSplash = false),
               )
-            : Scaffold(
+            : _showWelcome
+                ? WelcomeScreen(
+                    key: const ValueKey('welcome'),
+                    onGetStarted: () => setState(() => _showWelcome = false),
+                    onLogin: (_) => setState(() => _showWelcome = false),
+                  )
+                : Scaffold(
                 key: const ValueKey('main'),
                 body: IndexedStack(index: _selectedIndex, children: destinations),
                 bottomNavigationBar: NavigationBar(
